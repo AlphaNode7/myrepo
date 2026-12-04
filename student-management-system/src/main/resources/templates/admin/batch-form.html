@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Batch')}"></head>
+<body>
+<div class="layout">
+    <nav th:replace="~{fragments :: sidebar('batches')}"></nav>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar(${batch.id == null} ? 'Add Batch' : 'Edit Batch')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments :: alerts}"></div>
+            <div th:if="${#lists.isEmpty(courses)}" class="alert info">
+                Create a <a th:href="@{/admin/courses/new}">course</a> first — every batch belongs to a course.
+            </div>
+            <form class="card" th:action="@{/admin/batches/save}" th:object="${batch}" method="post">
+                <input type="hidden" name="batchId" th:value="*{id}">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Batch name *</label>
+                        <input th:field="*{name}" placeholder="e.g. JFS-2026-Morning" required>
+                        <div class="field-error" th:errors="*{name}"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Course *</label>
+                        <select name="courseId" required>
+                            <option value="">— Select course —</option>
+                            <option th:each="c : ${courses}" th:value="${c.id}" th:text="${c.name}"
+                                    th:selected="${batch.course != null and batch.course.id == c.id}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Start date</label>
+                        <input type="date" th:field="*{startDate}">
+                    </div>
+                    <div class="form-group">
+                        <label>End date</label>
+                        <input type="date" th:field="*{endDate}">
+                    </div>
+                    <div class="form-group full">
+                        <label>Assigned teachers</label>
+                        <select name="teacherIds" multiple>
+                            <option th:each="t : ${teachers}" th:value="${t.id}"
+                                    th:text="${t.name} + (${t.specialization} != null ? ' — ' + ${t.specialization} : '')"
+                                    th:selected="${batch.teachers.contains(t)}"></option>
+                        </select>
+                        <div class="hint">Hold Ctrl (Cmd on Mac) to select several. Only assigned teachers can mark attendance and upload scores for this batch.</div>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button class="btn" type="submit">Save</button>
+                    <a class="btn secondary" th:href="@{/admin/batches}">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

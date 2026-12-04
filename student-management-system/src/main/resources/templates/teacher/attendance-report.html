@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Attendance report')}"></head>
+<body>
+<div class="layout">
+    <nav th:replace="~{fragments :: sidebar('attendance')}"></nav>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('Attendance Report — ' + ${batch.name})}"></header>
+        <div class="content">
+            <div class="card">
+                <table>
+                    <thead><tr><th>Roll No</th><th>Name</th><th>Classes</th><th>Present</th><th>Absent</th><th>Percentage</th></tr></thead>
+                    <tbody>
+                    <tr th:each="r : ${rows}">
+                        <td th:text="${r.student().rollNo}"></td>
+                        <td th:text="${r.student().name}"></td>
+                        <td th:text="${r.totalClasses()}"></td>
+                        <td th:text="${r.present()}"></td>
+                        <td th:text="${r.absent()}"></td>
+                        <td>
+                            <span class="badge" th:classappend="${r.percentage() >= 75} ? 'good' : 'bad'"
+                                  th:text="${r.percentage()} + '%'"></span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(rows)}"><td colspan="6" class="empty">No students in this batch.</td></tr>
+                    </tbody>
+                </table>
+                <p class="hint">Students below 75% are highlighted in red.</p>
+                <a class="btn secondary" th:href="@{/teacher/attendance(batchId=${batch.id})}">Back to marking</a>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

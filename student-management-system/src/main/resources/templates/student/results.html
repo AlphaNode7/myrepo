@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('My results')}"></head>
+<body>
+<div class="layout">
+    <nav th:replace="~{fragments :: sidebar('results')}"></nav>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('My Results')}"></header>
+        <div class="content">
+            <div class="stats">
+                <div class="stat"><div class="label">Tests taken</div><div class="value" th:text="${#lists.size(results)}"></div></div>
+                <div class="stat"><div class="label">Average percentage</div>
+                    <div class="value" th:text="${#numbers.formatDecimal(avgScore, 1, 2)} + '%'"></div></div>
+            </div>
+            <div class="card">
+                <table>
+                    <thead><tr><th>Date</th><th>Test</th><th>Subject</th><th>Marks</th><th>Percentage</th><th>Grade</th></tr></thead>
+                    <tbody>
+                    <tr th:each="r : ${results}">
+                        <td th:text="${r.testDate}"></td>
+                        <td th:text="${r.testName}"></td>
+                        <td th:text="${r.subject}"></td>
+                        <td th:text="${r.marksObtained} + ' / ' + ${r.maxMarks}"></td>
+                        <td th:text="${r.percentage} + '%'"></td>
+                        <td><span class="badge" th:classappend="${r.percentage >= 40} ? 'good' : 'bad'" th:text="${r.grade}"></span></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(results)}"><td colspan="6" class="empty">No results published yet.</td></tr>
+                    </tbody>
+                </table>
+                <p class="hint">Grades: A+ ≥ 90%, A ≥ 80%, B ≥ 70%, C ≥ 60%, D ≥ 40%, F &lt; 40%</p>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

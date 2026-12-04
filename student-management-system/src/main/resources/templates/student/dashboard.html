@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('My dashboard')}"></head>
+<body>
+<div class="layout">
+    <nav th:replace="~{fragments :: sidebar('dashboard')}"></nav>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('Welcome, ' + ${me.name})}"></header>
+        <div class="content">
+            <div class="stats">
+                <div class="stat">
+                    <div class="label">Attendance</div>
+                    <div class="value" th:classappend="${att.percentage() >= 75} ? 'good' : 'bad'" th:text="${att.percentage()} + '%'"></div>
+                    <div class="progress"><div th:classappend="${att.percentage() >= 75} ? 'good' : 'bad'"
+                                               th:style="'width:' + ${att.percentage()} + '%'"></div></div>
+                    <div class="hint" th:text="${att.present()} + ' of ' + ${att.totalClasses()} + ' classes attended'"></div>
+                </div>
+                <div class="stat">
+                    <div class="label">Average score</div>
+                    <div class="value" th:text="${#numbers.formatDecimal(avgScore, 1, 2)} + '%'"></div>
+                </div>
+                <div class="stat">
+                    <div class="label">Fee due</div>
+                    <div class="value" th:classappend="${fee.due() > 0} ? 'bad' : 'good'"
+                         th:text="'₹' + ${#numbers.formatDecimal(fee.due(), 1, 'COMMA', 0, 'POINT')}"></div>
+                    <span class="badge" th:classappend="${fee.status()}" th:text="${fee.status()}"></span>
+                </div>
+            </div>
+
+            <div th:if="${att.totalClasses() > 0 and att.percentage() < 75}" class="alert error">
+                ⚠ Your attendance is below 75%. Please attend classes regularly.
+            </div>
+
+            <div class="card">
+                <h2>My profile</h2>
+                <dl class="details">
+                    <dt>Roll number</dt><dd th:text="${me.rollNo}"></dd>
+                    <dt>Batch</dt><dd th:text="${me.batch != null} ? ${me.batch.name} : 'Not assigned'"></dd>
+                    <dt>Course</dt><dd th:text="${me.batch != null} ? ${me.batch.course.name} : '—'"></dd>
+                    <dt>Email</dt><dd th:text="${me.email} ?: '—'"></dd>
+                    <dt>Phone</dt><dd th:text="${me.phone} ?: '—'"></dd>
+                </dl>
+            </div>
+
+            <div class="card">
+                <h2 th:text="'Today\'s classes (' + ${#strings.capitalize(#strings.toLowerCase(today))} + ')'"></h2>
+                <table>
+                    <thead><tr><th>Time</th><th>Subject</th><th>Teacher</th><th>Room</th></tr></thead>
+                    <tbody>
+                    <tr th:each="e : ${todayClasses}">
+                        <td th:text="${e.startTime} + ' – ' + ${e.endTime}"></td>
+                        <td th:text="${e.subject}"></td>
+                        <td th:text="${e.teacher?.name} ?: '—'"></td>
+                        <td th:text="${e.room}"></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(todayClasses)}"><td colspan="4" class="empty">No classes today 🎉</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h2>Recent results</h2>
+                <table>
+                    <thead><tr><th>Date</th><th>Test</th><th>Subject</th><th>Marks</th><th>Grade</th></tr></thead>
+                    <tbody>
+                    <tr th:each="r : ${recentResults}">
+                        <td th:text="${r.testDate}"></td>
+                        <td th:text="${r.testName}"></td>
+                        <td th:text="${r.subject}"></td>
+                        <td th:text="${r.marksObtained} + ' / ' + ${r.maxMarks}"></td>
+                        <td><span class="badge" th:classappend="${r.percentage >= 40} ? 'good' : 'bad'" th:text="${r.grade}"></span></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(recentResults)}"><td colspan="5" class="empty">No results yet.</td></tr>
+                    </tbody>
+                </table>
+                <a th:href="@{/student/results}">View all results →</a>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

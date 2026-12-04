@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Teachers')}"></head>
+<body>
+<div class="layout">
+    <nav th:replace="~{fragments :: sidebar('teachers')}"></nav>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('Teachers')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments :: alerts}"></div>
+            <div class="card">
+                <div class="toolbar">
+                    <span class="spacer"></span>
+                    <a class="btn" th:href="@{/admin/teachers/new}">+ Add teacher</a>
+                </div>
+                <table>
+                    <thead><tr><th>Name</th><th>Specialization</th><th>Email</th><th>Phone</th><th>Username</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="t : ${teachers}">
+                        <td th:text="${t.name}"></td>
+                        <td th:text="${t.specialization}"></td>
+                        <td th:text="${t.email}"></td>
+                        <td th:text="${t.phone}"></td>
+                        <td th:text="${t.user?.username}"></td>
+                        <td class="actions">
+                            <a class="btn secondary sm" th:href="@{/admin/teachers/{id}/edit(id=${t.id})}">Edit</a>
+                            <form th:action="@{/admin/teachers/{id}/delete(id=${t.id})}" method="post"
+                                  onsubmit="return confirm('Delete this teacher? Attendance and score history is kept.')">
+                                <button class="btn danger sm" type="submit">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(teachers)}"><td colspan="6" class="empty">No teachers yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

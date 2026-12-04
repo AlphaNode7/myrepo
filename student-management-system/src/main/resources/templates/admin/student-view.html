@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Student')}"></head>
+<body>
+<div class="layout">
+    <nav th:replace="~{fragments :: sidebar('students')}"></nav>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar(${student.name})}"></header>
+        <div class="content">
+            <div class="stats">
+                <div class="stat"><div class="label">Attendance</div>
+                    <div class="value" th:classappend="${att.percentage() >= 75} ? 'good' : 'bad'"
+                         th:text="${att.percentage()} + '%'"></div>
+                    <div class="hint" th:text="${att.present()} + ' / ' + ${att.totalClasses()} + ' classes'"></div>
+                </div>
+                <div class="stat"><div class="label">Fee status</div>
+                    <div class="value"><span class="badge" th:classappend="${fee.status()}" th:text="${fee.status()}"></span></div>
+                    <div class="hint" th:text="'Due: ₹' + ${#numbers.formatDecimal(fee.due(), 1, 'COMMA', 2, 'POINT')}"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Profile</h2>
+                <dl class="details">
+                    <dt>Roll number</dt><dd th:text="${student.rollNo}"></dd>
+                    <dt>Name</dt><dd th:text="${student.name}"></dd>
+                    <dt>Batch</dt><dd th:text="${student.batch != null} ? ${student.batch.name} + ' — ' + ${student.batch.course.name} : '—'"></dd>
+                    <dt>Email</dt><dd th:text="${student.email} ?: '—'"></dd>
+                    <dt>Phone</dt><dd th:text="${student.phone} ?: '—'"></dd>
+                    <dt>Date of birth</dt><dd th:text="${student.dateOfBirth} ?: '—'"></dd>
+                    <dt>Guardian</dt><dd th:text="${student.guardianName} ?: '—'"></dd>
+                    <dt>Address</dt><dd th:text="${student.address} ?: '—'"></dd>
+                    <dt>Username</dt><dd th:text="${student.user?.username}"></dd>
+                </dl>
+                <div class="form-actions">
+                    <a class="btn" th:href="@{/admin/students/{id}/edit(id=${student.id})}">Edit</a>
+                    <a class="btn secondary" th:href="@{/admin/fees/{id}(id=${student.id})}">Fees &amp; payments</a>
+                    <a class="btn secondary" th:href="@{/admin/students}">Back</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

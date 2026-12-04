@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Courses')}"></head>
+<body>
+<div class="layout">
+    <nav th:replace="~{fragments :: sidebar('courses')}"></nav>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('Courses')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments :: alerts}"></div>
+            <div class="card">
+                <div class="toolbar">
+                    <span class="spacer"></span>
+                    <a class="btn" th:href="@{/admin/courses/new}">+ Add course</a>
+                </div>
+                <table>
+                    <thead><tr><th>Code</th><th>Name</th><th>Duration</th><th>Fee</th><th>Description</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="c : ${courses}">
+                        <td th:text="${c.code}"></td>
+                        <td th:text="${c.name}"></td>
+                        <td th:text="${c.durationMonths} + ' months'"></td>
+                        <td th:text="'₹' + ${#numbers.formatDecimal(c.fee, 1, 'COMMA', 0, 'POINT')}"></td>
+                        <td th:text="${c.description}"></td>
+                        <td class="actions">
+                            <a class="btn secondary sm" th:href="@{/admin/courses/{id}/edit(id=${c.id})}">Edit</a>
+                            <form th:action="@{/admin/courses/{id}/delete(id=${c.id})}" method="post"
+                                  onsubmit="return confirm('Delete this course?')">
+                                <button class="btn danger sm" type="submit">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(courses)}"><td colspan="6" class="empty">No courses yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

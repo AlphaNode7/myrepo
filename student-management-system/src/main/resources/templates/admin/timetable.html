@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Timetable')}"></head>
+<body>
+<div class="layout">
+    <nav th:replace="~{fragments :: sidebar('timetable')}"></nav>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('Timetable')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments :: alerts}"></div>
+
+            <div th:if="${batch == null}" class="alert info">
+                Create a <a th:href="@{/admin/batches/new}">batch</a> first to build its timetable.
+            </div>
+
+            <th:block th:if="${batch != null}">
+            <div class="card">
+                <div class="toolbar">
+                    <form th:action="@{/admin/timetable}" method="get">
+                        <label style="margin:0">Batch</label>
+                        <select name="batchId" onchange="this.form.submit()">
+                            <option th:each="b : ${batches}" th:value="${b.id}" th:text="${b.name}"
+                                    th:selected="${b.id == batch.id}"></option>
+                        </select>
+                    </form>
+                </div>
+
+                <table>
+                    <thead><tr><th>Day</th><th>Time</th><th>Subject</th><th>Teacher</th><th>Room</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="e : ${entries}">
+                        <td th:text="${#strings.capitalize(#strings.toLowerCase(e.dayOfWeek))}"></td>
+                        <td th:text="${e.startTime} + ' – ' + ${e.endTime}"></td>
+                        <td th:text="${e.subject}"></td>
+                        <td th:text="${e.teacher?.name} ?: '—'"></td>
+                        <td th:text="${e.room}"></td>
+                        <td class="actions">
+                            <form th:action="@{/admin/timetable/{id}/delete(id=${e.id})}" method="post">
+                                <button class="btn danger sm" type="submit">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(entries)}"><td colspan="6" class="empty">No classes scheduled for this batch yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <form class="card" th:action="@{/admin/timetable/add}" method="post">
+                <h2 th:text="'Add a class to ' + ${batch.name}"></h2>
+                <input type="hidden" name="batchId" th:value="${batch.id}">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Day *</label>
+                        <select name="dayOfWeek" required>
+                            <option th:each="d : ${days}" th:value="${d}"
+                                    th:text="${#strings.capitalize(#strings.toLowerCase(d))}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Start time *</label><input type="time" name="startTime" required></div>
+                    <div class="form-group"><label>End time *</label><input type="time" name="endTime" required></div>
+                    <div class="form-group"><label>Subject *</label><input name="subject" required></div>
+                    <div class="form-group">
+                        <label>Teacher</label>
+                        <select name="teacherId">
+                            <option value="">—</option>
+                            <option th:each="t : ${teachers}" th:value="${t.id}" th:text="${t.name}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Room</label><input name="room"></div>
+                </div>
+                <div class="form-actions"><button class="btn" type="submit">Add class</button></div>
+            </form>
+            </th:block>
+        </div>
+    </div>
+</div>
+</body>
+</html>

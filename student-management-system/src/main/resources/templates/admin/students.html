@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Students')}"></head>
+<body>
+<div class="layout">
+    <nav th:replace="~{fragments :: sidebar('students')}"></nav>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('Students')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments :: alerts}"></div>
+
+            <div class="card">
+                <div class="toolbar">
+                    <form th:action="@{/admin/students}" method="get">
+                        <input type="text" name="q" th:value="${q}" placeholder="Search name or roll no">
+                        <button class="btn secondary" type="submit">Search</button>
+                    </form>
+                    <form th:action="@{/admin/students}" method="get">
+                        <select name="batchId" onchange="this.form.submit()">
+                            <option value="">All batches</option>
+                            <option th:each="b : ${batches}" th:value="${b.id}" th:text="${b.name}"
+                                    th:selected="${batchId == b.id}"></option>
+                        </select>
+                    </form>
+                    <span class="spacer"></span>
+                    <a class="btn" th:href="@{/admin/students/new}">+ Add student</a>
+                </div>
+
+                <table>
+                    <thead>
+                    <tr><th>Roll No</th><th>Name</th><th>Batch</th><th>Course</th><th>Phone</th><th>Username</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="s : ${students}">
+                        <td th:text="${s.rollNo}"></td>
+                        <td><a th:href="@{/admin/students/{id}(id=${s.id})}" th:text="${s.name}"></a></td>
+                        <td th:text="${s.batch != null} ? ${s.batch.name} : '—'"></td>
+                        <td th:text="${s.batch != null} ? ${s.batch.course.name} : '—'"></td>
+                        <td th:text="${s.phone}"></td>
+                        <td th:text="${s.user != null} ? ${s.user.username} : ''"></td>
+                        <td class="actions">
+                            <a class="btn secondary sm" th:href="@{/admin/students/{id}/edit(id=${s.id})}">Edit</a>
+                            <a class="btn secondary sm" th:href="@{/admin/fees/{id}(id=${s.id})}">Fees</a>
+                            <form th:action="@{/admin/students/{id}/delete(id=${s.id})}" method="post"
+                                  onsubmit="return confirm('Delete this student and all their attendance, results and payments?')">
+                                <button class="btn danger sm" type="submit">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(students)}"><td colspan="7" class="empty">No students found.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

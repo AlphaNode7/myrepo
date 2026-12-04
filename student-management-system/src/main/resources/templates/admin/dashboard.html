@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Admin dashboard')}"></head>
+<body>
+<div class="layout">
+    <nav th:replace="~{fragments :: sidebar('dashboard')}"></nav>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('Admin Dashboard')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments :: alerts}"></div>
+
+            <div class="stats">
+                <div class="stat"><div class="label">Students</div><div class="value" th:text="${studentCount}">0</div></div>
+                <div class="stat"><div class="label">Teachers</div><div class="value" th:text="${teacherCount}">0</div></div>
+                <div class="stat"><div class="label">Courses</div><div class="value" th:text="${courseCount}">0</div></div>
+                <div class="stat"><div class="label">Batches</div><div class="value" th:text="${batchCount}">0</div></div>
+                <div class="stat"><div class="label">Fees collected</div>
+                    <div class="value good" th:text="'₹' + ${#numbers.formatDecimal(feeCollected, 1, 'COMMA', 0, 'POINT')}">0</div></div>
+                <div class="stat"><div class="label">Fees pending</div>
+                    <div class="value bad" th:text="'₹' + ${#numbers.formatDecimal(feePending, 1, 'COMMA', 0, 'POINT')}">0</div></div>
+            </div>
+
+            <div class="card">
+                <h2>Quick actions</h2>
+                <div class="toolbar">
+                    <a class="btn" th:href="@{/admin/students/new}">+ Add student</a>
+                    <a class="btn" th:href="@{/admin/teachers/new}">+ Add teacher</a>
+                    <a class="btn" th:href="@{/admin/courses/new}">+ Add course</a>
+                    <a class="btn" th:href="@{/admin/batches/new}">+ Add batch</a>
+                    <a class="btn secondary" th:href="@{/admin/timetable}">Manage timetable</a>
+                    <a class="btn secondary" th:href="@{/admin/fees}">Fee status</a>
+                </div>
+                <p class="hint">Suggested order for a fresh setup: Courses → Teachers → Batches (assign teachers) → Students → Timetable.</p>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Access denied')}"></head>
+<body>
+<div class="layout">
+    <nav th:replace="~{fragments :: sidebar('')}"></nav>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('Access denied')}"></header>
+        <div class="content">
+            <div class="card">
+                <h2>⛔ You do not have permission to view this page.</h2>
+                <a class="btn" th:href="@{/}">Go to my dashboard</a>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

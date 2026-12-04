@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Timetable')}"></head>
+<body>
+<div class="layout">
+    <nav th:replace="~{fragments :: sidebar('timetable')}"></nav>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('My Timetable')}"></header>
+        <div class="content">
+            <div class="card">
+                <h2 th:text="${me.batch != null} ? 'Batch: ' + ${me.batch.name} : 'You are not assigned to a batch yet'"></h2>
+                <table>
+                    <thead><tr><th>Day</th><th>Time</th><th>Subject</th><th>Teacher</th><th>Room</th></tr></thead>
+                    <tbody>
+                    <tr th:each="e : ${entries}">
+                        <td th:text="${#strings.capitalize(#strings.toLowerCase(e.dayOfWeek))}"></td>
+                        <td th:text="${e.startTime} + ' – ' + ${e.endTime}"></td>
+                        <td th:text="${e.subject}"></td>
+                        <td th:text="${e.teacher?.name} ?: '—'"></td>
+                        <td th:text="${e.room}"></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(entries)}"><td colspan="5" class="empty">Timetable not published yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

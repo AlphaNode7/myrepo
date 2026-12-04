@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Test scores')}"></head>
+<body>
+<div class="layout">
+    <nav th:replace="~{fragments :: sidebar('scores')}"></nav>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('Upload Test Scores')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments :: alerts}"></div>
+
+            <div class="card">
+                <form class="toolbar" th:action="@{/teacher/scores}" method="get">
+                    <label style="margin:0">Batch</label>
+                    <select name="batchId" onchange="this.form.submit()">
+                        <option value="">— Select batch —</option>
+                        <option th:each="b : ${batches}" th:value="${b.id}" th:text="${b.name}"
+                                th:selected="${batch != null and batch.id == b.id}"></option>
+                    </select>
+                </form>
+            </div>
+
+            <th:block th:if="${batch != null}">
+            <form class="card" th:action="@{/teacher/scores}" method="post">
+                <h2 th:text="'New test — ' + ${batch.name}"></h2>
+                <input type="hidden" name="batchId" th:value="${batch.id}">
+                <div class="form-grid">
+                    <div class="form-group"><label>Test name *</label><input name="testName" placeholder="e.g. Unit Test 1" required></div>
+                    <div class="form-group"><label>Subject *</label><input name="subject" required></div>
+                    <div class="form-group"><label>Maximum marks *</label><input type="number" name="maxMarks" min="1" step="0.5" value="100" required></div>
+                    <div class="form-group"><label>Test date *</label><input type="date" name="testDate" th:value="${today}" required></div>
+                </div>
+
+                <table style="margin-top:18px">
+                    <thead><tr><th>Roll No</th><th>Name</th><th>Marks obtained</th></tr></thead>
+                    <tbody>
+                    <tr th:each="s : ${students}">
+                        <td th:text="${s.rollNo}"></td>
+                        <td th:text="${s.name}"></td>
+                        <td><input type="number" min="0" step="0.5" th:name="'marks_' + ${s.id}" style="width:120px"></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(students)}"><td colspan="3" class="empty">No students in this batch.</td></tr>
+                    </tbody>
+                </table>
+                <p class="hint">Leave marks blank for students who were absent for the test.</p>
+                <div class="form-actions" th:unless="${#lists.isEmpty(students)}">
+                    <button class="btn" type="submit">Upload scores</button>
+                </div>
+            </form>
+
+            <div class="card">
+                <h2>Uploaded scores</h2>
+                <table>
+                    <thead><tr><th>Date</th><th>Test</th><th>Subject</th><th>Roll No</th><th>Student</th><th>Marks</th><th>%</th><th>Grade</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="sc : ${scores}">
+                        <td th:text="${sc.testDate}"></td>
+                        <td th:text="${sc.testName}"></td>
+                        <td th:text="${sc.subject}"></td>
+                        <td th:text="${sc.student.rollNo}"></td>
+                        <td th:text="${sc.student.name}"></td>
+                        <td th:text="${sc.marksObtained} + ' / ' + ${sc.maxMarks}"></td>
+                        <td th:text="${sc.percentage}"></td>
+                        <td><span class="badge" th:classappend="${sc.percentage >= 40} ? 'good' : 'bad'" th:text="${sc.grade}"></span></td>
+                        <td class="actions">
+                            <form th:action="@{/teacher/scores/{id}/delete(id=${sc.id})}" method="post"
+                                  onsubmit="return confirm('Delete this score?')">
+                                <button class="btn danger sm" type="submit">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(scores)}"><td colspan="9" class="empty">No scores uploaded yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            </th:block>
+        </div>
+    </div>
+</div>
+</body>
+</html>

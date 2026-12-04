@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Teacher dashboard')}"></head>
+<body>
+<div class="layout">
+    <nav th:replace="~{fragments :: sidebar('dashboard')}"></nav>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('Welcome, ' + ${me.name})}"></header>
+        <div class="content">
+            <div th:replace="~{fragments :: alerts}"></div>
+
+            <div class="card">
+                <h2>My batches</h2>
+                <table>
+                    <thead><tr><th>Batch</th><th>Course</th><th>Students</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="b : ${batches}">
+                        <td th:text="${b.name}"></td>
+                        <td th:text="${b.course.name}"></td>
+                        <td th:text="${studentCounts[b.id]}"></td>
+                        <td class="actions">
+                            <a class="btn sm" th:href="@{/teacher/attendance(batchId=${b.id})}">Mark attendance</a>
+                            <a class="btn secondary sm" th:href="@{/teacher/attendance/report(batchId=${b.id})}">Attendance report</a>
+                            <a class="btn secondary sm" th:href="@{/teacher/scores(batchId=${b.id})}">Test scores</a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(batches)}">
+                        <td colspan="4" class="empty">No batches assigned yet. Ask the admin to assign you to a batch.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h2>My weekly schedule</h2>
+                <table>
+                    <thead><tr><th>Day</th><th>Time</th><th>Batch</th><th>Subject</th><th>Room</th></tr></thead>
+                    <tbody>
+                    <tr th:each="e : ${schedule}" th:style="${e.dayOfWeek == today} ? 'font-weight:600'">
+                        <td>
+                            <span th:text="${#strings.capitalize(#strings.toLowerCase(e.dayOfWeek))}"></span>
+                            <span th:if="${e.dayOfWeek == today}" class="badge good">Today</span>
+                        </td>
+                        <td th:text="${e.startTime} + ' – ' + ${e.endTime}"></td>
+                        <td th:text="${e.batch.name}"></td>
+                        <td th:text="${e.subject}"></td>
+                        <td th:text="${e.room}"></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(schedule)}"><td colspan="5" class="empty">No classes scheduled.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

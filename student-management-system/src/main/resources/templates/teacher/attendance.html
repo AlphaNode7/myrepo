@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Attendance')}"></head>
+<body>
+<div class="layout">
+    <nav th:replace="~{fragments :: sidebar('attendance')}"></nav>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('Mark Attendance')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments :: alerts}"></div>
+
+            <div class="card">
+                <form class="toolbar" th:action="@{/teacher/attendance}" method="get">
+                    <label style="margin:0">Batch</label>
+                    <select name="batchId" required>
+                        <option value="">— Select batch —</option>
+                        <option th:each="b : ${batches}" th:value="${b.id}" th:text="${b.name}"
+                                th:selected="${batch != null and batch.id == b.id}"></option>
+                    </select>
+                    <label style="margin:0">Date</label>
+                    <input type="date" name="date" th:value="${date}" th:max="${maxDate}" required>
+                    <button class="btn secondary" type="submit">Load students</button>
+                </form>
+            </div>
+
+            <form class="card" th:if="${batch != null}" th:action="@{/teacher/attendance}" method="post">
+                <input type="hidden" name="batchId" th:value="${batch.id}">
+                <input type="hidden" name="date" th:value="${date}">
+
+                <div class="toolbar">
+                    <h2 style="margin:0" th:text="${batch.name} + ' — ' + ${#temporals.format(date, 'EEE, dd MMM yyyy')}"></h2>
+                    <span th:if="${alreadyMarked}" class="badge warn">Already marked — saving will update it</span>
+                    <span class="spacer"></span>
+                    <button type="button" class="btn secondary sm" onclick="setAll(true)">All present</button>
+                    <button type="button" class="btn secondary sm" onclick="setAll(false)">All absent</button>
+                </div>
+
+                <table>
+                    <thead><tr><th>Roll No</th><th>Name</th><th>Present?</th></tr></thead>
+                    <tbody>
+                    <tr th:each="s : ${students}">
+                        <td th:text="${s.rollNo}"></td>
+                        <td th:text="${s.name}"></td>
+                        <td class="att-toggle">
+                            <input type="checkbox" name="presentIds" th:value="${s.id}"
+                                   th:checked="${existing.get(s.id) == null or existing.get(s.id)}">
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(students)}"><td colspan="3" class="empty">No students in this batch.</td></tr>
+                    </tbody>
+                </table>
+                <div class="form-actions" th:unless="${#lists.isEmpty(students)}">
+                    <button class="btn" type="submit">Save attendance</button>
+                    <a class="btn secondary" th:href="@{/teacher/attendance/report(batchId=${batch.id})}">View report</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+    function setAll(v) {
+        document.querySelectorAll('input[name=presentIds]').forEach(cb => cb.checked = v);
+    }
+</script>
+</body>
+</html>

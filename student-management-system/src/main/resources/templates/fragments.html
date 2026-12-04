@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<!-- <head> contents: usage th:replace="~{fragments :: head('Page title')}" -->
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | Student Management System'">SMS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<!-- Role-based sidebar: usage th:replace="~{fragments :: sidebar('students')}" -->
+<nav th:fragment="sidebar(active)" class="sidebar">
+    <div class="brand">🎓 EduManage <small>Student Management System</small></div>
+
+    <th:block sec:authorize="hasRole('ADMIN')">
+        <div class="section">Admin</div>
+        <a th:href="@{/admin}" th:classappend="${active == 'dashboard'} ? 'active'">Dashboard</a>
+        <a th:href="@{/admin/students}" th:classappend="${active == 'students'} ? 'active'">Students</a>
+        <a th:href="@{/admin/teachers}" th:classappend="${active == 'teachers'} ? 'active'">Teachers</a>
+        <a th:href="@{/admin/courses}" th:classappend="${active == 'courses'} ? 'active'">Courses</a>
+        <a th:href="@{/admin/batches}" th:classappend="${active == 'batches'} ? 'active'">Batches</a>
+        <a th:href="@{/admin/timetable}" th:classappend="${active == 'timetable'} ? 'active'">Timetable</a>
+        <a th:href="@{/admin/fees}" th:classappend="${active == 'fees'} ? 'active'">Fees</a>
+    </th:block>
+
+    <th:block sec:authorize="hasRole('TEACHER')">
+        <div class="section">Teacher</div>
+        <a th:href="@{/teacher}" th:classappend="${active == 'dashboard'} ? 'active'">Dashboard</a>
+        <a th:href="@{/teacher/attendance}" th:classappend="${active == 'attendance'} ? 'active'">Mark Attendance</a>
+        <a th:href="@{/teacher/scores}" th:classappend="${active == 'scores'} ? 'active'">Test Scores</a>
+    </th:block>
+
+    <th:block sec:authorize="hasRole('STUDENT')">
+        <div class="section">Student</div>
+        <a th:href="@{/student}" th:classappend="${active == 'dashboard'} ? 'active'">Dashboard</a>
+        <a th:href="@{/student/attendance}" th:classappend="${active == 'attendance'} ? 'active'">My Attendance</a>
+        <a th:href="@{/student/results}" th:classappend="${active == 'results'} ? 'active'">My Results</a>
+        <a th:href="@{/student/timetable}" th:classappend="${active == 'timetable'} ? 'active'">Timetable</a>
+        <a th:href="@{/student/fees}" th:classappend="${active == 'fees'} ? 'active'">Fee Status</a>
+    </th:block>
+
+    <div class="section">Account</div>
+    <a th:href="@{/account/password}" th:classappend="${active == 'password'} ? 'active'">Change Password</a>
+</nav>
+
+<!-- Top bar with page heading + logout: usage th:replace="~{fragments :: topbar('Students')}" -->
+<header th:fragment="topbar(heading)" class="topbar">
+    <h1 th:text="${heading}">Page</h1>
+    <div class="user">
+        <span>👤 <span sec:authentication="name">user</span></span>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="btn secondary sm">Logout</button>
+        </form>
+    </div>
+</header>
+
+<!-- Flash / error messages -->
+<div th:fragment="alerts">
+    <div th:if="${success}" class="alert success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert error" th:text="${error}"></div>
+</div>
+
+</body>
+</html>

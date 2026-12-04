@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Course')}"></head>
+<body>
+<div class="layout">
+    <nav th:replace="~{fragments :: sidebar('courses')}"></nav>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar(${course.id == null} ? 'Add Course' : 'Edit Course')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments :: alerts}"></div>
+            <form class="card" th:action="@{/admin/courses/save}" th:object="${course}" method="post">
+                <input type="hidden" th:field="*{id}">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Course code *</label>
+                        <input th:field="*{code}" placeholder="e.g. JAVA-FS" required>
+                        <div class="field-error" th:errors="*{code}"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Course name *</label>
+                        <input th:field="*{name}" placeholder="e.g. Java Full Stack" required>
+                        <div class="field-error" th:errors="*{name}"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Duration (months)</label>
+                        <input type="number" min="1" th:field="*{durationMonths}">
+                        <div class="field-error" th:errors="*{durationMonths}"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Fee (₹)</label>
+                        <input type="number" min="0" step="0.01" th:field="*{fee}">
+                        <div class="field-error" th:errors="*{fee}"></div>
+                    </div>
+                    <div class="form-group full">
+                        <label>Description</label>
+                        <textarea rows="3" th:field="*{description}"></textarea>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button class="btn" type="submit">Save</button>
+                    <a class="btn secondary" th:href="@{/admin/courses}">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

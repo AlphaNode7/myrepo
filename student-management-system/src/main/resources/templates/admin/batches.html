@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Batches')}"></head>
+<body>
+<div class="layout">
+    <nav th:replace="~{fragments :: sidebar('batches')}"></nav>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('Batches')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments :: alerts}"></div>
+            <div class="card">
+                <div class="toolbar">
+                    <span class="spacer"></span>
+                    <a class="btn" th:href="@{/admin/batches/new}">+ Add batch</a>
+                </div>
+                <table>
+                    <thead><tr><th>Batch</th><th>Course</th><th>Start</th><th>End</th><th>Teachers</th><th>Students</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="b : ${batches}">
+                        <td th:text="${b.name}"></td>
+                        <td th:text="${b.course.name}"></td>
+                        <td th:text="${b.startDate}"></td>
+                        <td th:text="${b.endDate}"></td>
+                        <td>
+                            <span th:each="t : ${b.teachers}" class="badge neutral" th:text="${t.name}" style="margin-right:4px"></span>
+                            <span th:if="${#sets.isEmpty(b.teachers)}" class="hint">None assigned</span>
+                        </td>
+                        <td><a th:href="@{/admin/students(batchId=${b.id})}" th:text="${studentCounts[b.id]}"></a></td>
+                        <td class="actions">
+                            <a class="btn secondary sm" th:href="@{/admin/timetable(batchId=${b.id})}">Timetable</a>
+                            <a class="btn secondary sm" th:href="@{/admin/batches/{id}/edit(id=${b.id})}">Edit</a>
+                            <form th:action="@{/admin/batches/{id}/delete(id=${b.id})}" method="post"
+                                  onsubmit="return confirm('Delete this batch?')">
+                                <button class="btn danger sm" type="submit">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(batches)}"><td colspan="7" class="empty">No batches yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
